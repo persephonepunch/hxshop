@@ -1,0 +1,439 @@
+---
+layout: base.njk
+title: HyperX Product Catalog
+---
+
+<div class="container">
+  <div class="intro-section">
+    <h2 class="section-title">Explore Our Products</h2>
+    <p class="section-description">Browse our complete collection of HyperX gaming products including headsets, keyboards, mice, and accessories.</p>
+  </div>
+  
+  <!-- Category Filter -->
+  <div class="filter-section">
+    <div class="filter-container">
+      <label class="filter-label">Filter by Category:</label>
+      <div class="filter-buttons">
+        <button class="filter-btn active" data-category="all" onclick="filterProducts('all')">
+          All Products <span class="filter-count" id="count-all">{{ products.length }}</span>
+        </button>
+        {% for category in categories %}
+        <button class="filter-btn" data-category="{{ category }}" onclick="filterProducts('{{ category }}')">
+          {{ category }} <span class="filter-count" id="count-{{ category | replace(' ', '-') | replace(',', '') }}">0</span>
+        </button>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+  
+  <div class="product-grid" id="product-grid">
+    {% for product in products %}
+    <div class="product-card" data-category="{{ product.type }}" data-product-index="{{ loop.index }}">
+      <div class="product-card__container">
+        <div class="product-card__media">
+          <div class="product-card__main-image">
+            {% if product.images.length > 0 %}
+            <img src="{{ product.images[0].src }}" alt="{{ product.images[0].alt }}" loading="lazy">
+            {% else %}
+            <div class="product-placeholder">
+              <svg width="120" height="120" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <rect width="120" height="120" fill="#f3f4f6"/>
+                <path d="M60 40C54.4772 40 50 44.4772 50 50C50 55.5228 54.4772 60 60 60C65.5228 60 70 55.5228 70 50C70 44.4772 65.5228 40 60 40Z" fill="#9ca3af"/>
+                <path d="M40 80L50 65L60 75L70 60L80 80H40Z" fill="#9ca3af"/>
+              </svg>
+            </div>
+            {% endif %}
+          </div>
+        </div>
+        <div class="product-card__details">
+          <div class="product-card__info">
+            {% if product.type %}
+            <span class="product-card__category">{{ product.type }}</span>
+            {% endif %}
+            <h3 class="product-card__title">{{ product.title }}</h3>
+            {% if product.description %}
+            <p class="product-card__description">{{ product.description | truncate(100) | stripHtml }}</p>
+            {% endif %}
+            {% if product.variants.length > 0 %}
+            <div class="product-card__variants">
+              {% for variant in product.variants | slice(0, 3) %}
+              <span class="variant-badge">
+                {% if variant.option1Value %}{{ variant.option1Value }}{% endif %}
+                {% if variant.option2Value %} / {{ variant.option2Value }}{% endif %}
+              </span>
+              {% endfor %}
+              {% if product.variants.length > 3 %}
+              <span class="variant-badge">+{{ product.variants.length - 3 }} more</span>
+              {% endif %}
+            </div>
+            {% endif %}
+          </div>
+          <button
+            class="product-card__view-button"
+            onclick="openProductModal('product-modal-{{ loop.index }}');"
+          >
+            View Details
+          </button>
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  
+  <div class="no-results" id="no-results" style="display: none;">
+    <div class="no-results-content">
+      <svg width="120" height="120" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="60" cy="60" r="50" stroke="#d1d5db" stroke-width="4" fill="none"/>
+        <path d="M60 40V60L70 70" stroke="#9ca3af" stroke-width="4" stroke-linecap="round"/>
+      </svg>
+      <h3>No products found</h3>
+      <p>Try selecting a different category.</p>
+    </div>
+  </div>
+</div>
+
+<!-- Product Modals -->
+{% for product in products %}
+<dialog id="product-modal-{{ loop.index }}" class="product-modal" data-modal-id="{{ loop.index }}">
+  <div class="product-modal__container">
+    <div class="product-modal__close-container">
+      <button class="product-modal__close" onclick="closeProductModal('product-modal-{{ loop.index }}');">&#10005;</button>
+    </div>
+    <div class="product-modal__content">
+      <div class="product-modal__layout">
+        <div class="product-modal__media">
+          {% if product.images.length > 0 %}
+          <div class="product-modal__main-image" id="main-image-{{ loop.index }}">
+            <img src="{{ product.images[0].src }}" alt="{{ product.images[0].alt }}" id="main-img-{{ loop.index }}">
+          </div>
+          {% if product.images.length > 1 %}
+          <div class="product-modal__thumbnails">
+            {% for image in product.images | slice(0, 4) %}
+            <div class="thumbnail {% if loop.index0 == 0 %}active{% endif %}" onclick="changeMainImage('{{ loop.parent.loop.index }}', '{{ image.src }}', '{{ image.alt }}', this)">
+              <img src="{{ image.src }}" alt="{{ image.alt }}">
+            </div>
+            {% endfor %}
+          </div>
+          {% endif %}
+          {% else %}
+          <div class="product-placeholder-large">
+            <svg width="200" height="200" viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <rect width="200" height="200" fill="#f3f4f6"/>
+              <path d="M100 70C90.0589 70 82 78.0589 82 88C82 97.9411 90.0589 106 100 106C109.941 106 118 97.9411 118 88C118 78.0589 109.941 70 100 70Z" fill="#9ca3af"/>
+              <path d="M70 140L85 115L100 130L115 105L130 140H70Z" fill="#9ca3af"/>
+            </svg>
+          </div>
+          {% endif %}
+        </div>
+        <div class="product-modal__details">
+          <div class="product-modal__header">
+            <div>
+              <span class="product-modal__vendor">{{ product.vendor }}</span>
+            </div>
+            <h2 class="product-modal__title">{{ product.title }}</h2>
+            {% if product.type %}
+            <div class="product-modal__type">{{ product.type }}</div>
+            {% endif %}
+          </div>
+          
+          {% if product.description %}
+          <div class="product-modal__description">
+            <div class="product-modal__description-text">
+              {{ product.description | safe }}
+            </div>
+          </div>
+          {% endif %}
+          
+          {% if product.variants.length > 0 %}
+          <div class="product-modal__variants-section">
+            <h3 class="variants-title">Available Variants</h3>
+            
+            <!-- Variant Options as Interactive Buttons -->
+            <div class="variant-options-interactive">
+              {% set option1Values = [] %}
+              {% set option2Values = [] %}
+              {% set option3Values = [] %}
+              {% for variant in product.variants %}
+                {% if variant.option1Value and variant.option1Value not in option1Values %}
+                  {% set option1Values = (option1Values.push(variant.option1Value), option1Values) %}
+                {% endif %}
+                {% if variant.option2Value and variant.option2Value not in option2Values %}
+                  {% set option2Values = (option2Values.push(variant.option2Value), option2Values) %}
+                {% endif %}
+                {% if variant.option3Value and variant.option3Value not in option3Values %}
+                  {% set option3Values = (option3Values.push(variant.option3Value), option3Values) %}
+                {% endif %}
+              {% endfor %}
+              
+              {% if option1Values.length > 0 and product.variants[0].option1Name %}
+              <div class="variant-option-group">
+                <label class="variant-option-label">{{ product.variants[0].option1Name }}:</label>
+                <div class="variant-option-buttons">
+                  {% for value in option1Values %}
+                  <button 
+                    class="variant-option-btn {% if loop.index0 == 0 %}active{% endif %}" 
+                    data-option="option1"
+                    data-value="{{ value }}"
+                    onclick="selectVariantOption('{{ loop.parent.loop.index }}', 'option1', '{{ value }}', this)"
+                  >
+                    {{ value }}
+                  </button>
+                  {% endfor %}
+                </div>
+              </div>
+              {% endif %}
+              
+              {% if option2Values.length > 0 and product.variants[0].option2Name %}
+              <div class="variant-option-group">
+                <label class="variant-option-label">{{ product.variants[0].option2Name }}:</label>
+                <div class="variant-option-buttons">
+                  {% for value in option2Values %}
+                  <button 
+                    class="variant-option-btn {% if loop.index0 == 0 %}active{% endif %}" 
+                    data-option="option2"
+                    data-value="{{ value }}"
+                    onclick="selectVariantOption('{{ loop.parent.loop.index }}', 'option2', '{{ value }}', this)"
+                  >
+                    {{ value }}
+                  </button>
+                  {% endfor %}
+                </div>
+              </div>
+              {% endif %}
+              
+              {% if option3Values.length > 0 and product.variants[0].option3Name %}
+              <div class="variant-option-group">
+                <label class="variant-option-label">{{ product.variants[0].option3Name }}:</label>
+                <div class="variant-option-buttons">
+                  {% for value in option3Values %}
+                  <button 
+                    class="variant-option-btn {% if loop.index0 == 0 %}active{% endif %}" 
+                    data-option="option3"
+                    data-value="{{ value }}"
+                    onclick="selectVariantOption('{{ loop.parent.loop.index }}', 'option3', '{{ value }}', this)"
+                  >
+                    {{ value }}
+                  </button>
+                  {% endfor %}
+                </div>
+              </div>
+              {% endif %}
+            </div>
+            
+            <!-- Selected Variant Details -->
+            <div class="selected-variant-info" id="selected-variant-{{ loop.index }}">
+              {% set firstVariant = product.variants[0] %}
+              {% if firstVariant.sku or firstVariant.price %}
+              <div class="selected-variant-details">
+                {% if firstVariant.sku %}
+                <span class="selected-sku">SKU: {{ firstVariant.sku }}</span>
+                {% endif %}
+                {% if firstVariant.price %}
+                <span class="selected-price">{{ firstVariant.price }}€</span>
+                {% endif %}
+              </div>
+              {% endif %}
+            </div>
+            
+            <!-- All Variants List (Collapsible) -->
+            <details class="all-variants-details">
+              <summary class="all-variants-summary">View all {{ product.variants.length }} variants</summary>
+              <div class="variants-list">
+                {% for variant in product.variants %}
+                <div class="variant-item">
+                  <div class="variant-options">
+                    {% if variant.option1Name and variant.option1Value %}
+                    <span class="variant-option"><strong>{{ variant.option1Name }}:</strong> {{ variant.option1Value }}</span>
+                    {% endif %}
+                    {% if variant.option2Name and variant.option2Value %}
+                    <span class="variant-option"><strong>{{ variant.option2Name }}:</strong> {{ variant.option2Value }}</span>
+                    {% endif %}
+                    {% if variant.option3Name and variant.option3Value %}
+                    <span class="variant-option"><strong>{{ variant.option3Name }}:</strong> {{ variant.option3Value }}</span>
+                    {% endif %}
+                  </div>
+                  <div class="variant-meta">
+                    {% if variant.sku %}
+                    <span class="variant-sku">SKU: {{ variant.sku }}</span>
+                    {% endif %}
+                    {% if variant.price %}
+                    <span class="variant-price">{{ variant.price }}€</span>
+                    {% endif %}
+                  </div>
+                </div>
+                {% endfor %}
+              </div>
+            </details>
+          </div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+  
+  <!-- Store variant data for JavaScript -->
+  <script type="application/json" id="variant-data-{{ loop.index }}">
+    {{ product.variants | dump | safe }}
+  </script>
+</dialog>
+{% endfor %}
+
+<script>
+// Initialize category counts on page load
+document.addEventListener('DOMContentLoaded', function() {
+  const products = document.querySelectorAll('.product-card');
+  const categoryCounts = {};
+  
+  // Count products by category
+  products.forEach(product => {
+    const category = product.dataset.category;
+    if (category) {
+      categoryCounts[category] = (categoryCounts[category] || 0) + 1;
+    }
+  });
+  
+  // Update count badges
+  Object.keys(categoryCounts).forEach(category => {
+    const countId = 'count-' + category.replace(/\s/g, '-').replace(/,/g, '');
+    const countElement = document.getElementById(countId);
+    if (countElement) {
+      countElement.textContent = categoryCounts[category];
+    }
+  });
+});
+
+// Filter products by category
+function filterProducts(category) {
+  const products = document.querySelectorAll('.product-card');
+  const filterButtons = document.querySelectorAll('.filter-btn');
+  const noResults = document.getElementById('no-results');
+  let visibleCount = 0;
+  
+  // Update active button
+  filterButtons.forEach(btn => {
+    if (btn.dataset.category === category) {
+      btn.classList.add('active');
+    } else {
+      btn.classList.remove('active');
+    }
+  });
+  
+  // Filter products
+  products.forEach(product => {
+    const productCategory = product.dataset.category;
+    
+    if (category === 'all' || productCategory === category) {
+      product.style.display = '';
+      visibleCount++;
+    } else {
+      product.style.display = 'none';
+    }
+  });
+  
+  // Show/hide no results message
+  if (visibleCount === 0) {
+    noResults.style.display = 'flex';
+  } else {
+    noResults.style.display = 'none';
+  }
+  
+  // Scroll to top of product grid
+  document.getElementById('product-grid').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+// Open product modal
+function openProductModal(modalId) {
+  const modal = document.getElementById(modalId);
+  if (modal) {
+    modal.showModal();
+  }
+}
+
+// Close product modal
+function closeProductModal(modalId) {
+  const modal = document.getElementById(modalId);
+  if (modal) {
+    modal.close();
+  }
+}
+
+// Change main image when clicking thumbnails
+function changeMainImage(modalIndex, imageSrc, imageAlt, thumbnailElement) {
+  const mainImg = document.getElementById('main-img-' + modalIndex);
+  if (mainImg) {
+    mainImg.src = imageSrc;
+    mainImg.alt = imageAlt;
+  }
+  
+  // Update active thumbnail
+  const modal = document.querySelector('[data-modal-id="' + modalIndex + '"]');
+  if (modal) {
+    const thumbnails = modal.querySelectorAll('.thumbnail');
+    thumbnails.forEach(thumb => thumb.classList.remove('active'));
+    if (thumbnailElement) {
+      thumbnailElement.classList.add('active');
+    }
+  }
+}
+
+// Select variant option and update display
+function selectVariantOption(modalIndex, optionType, value, buttonElement) {
+  // Update active button state
+  const optionGroup = buttonElement.closest('.variant-option-group');
+  if (optionGroup) {
+    const buttons = optionGroup.querySelectorAll('.variant-option-btn');
+    buttons.forEach(btn => btn.classList.remove('active'));
+    buttonElement.classList.add('active');
+  }
+  
+  // Get all selected options
+  const modal = document.querySelector('[data-modal-id="' + modalIndex + '"]');
+  if (!modal) return;
+  
+  const selectedOptions = {
+    option1: null,
+    option2: null,
+    option3: null
+  };
+  
+  modal.querySelectorAll('.variant-option-btn.active').forEach(btn => {
+    const option = btn.dataset.option;
+    const val = btn.dataset.value;
+    selectedOptions[option] = val;
+  });
+  
+  // Get variant data
+  const variantDataElement = document.getElementById('variant-data-' + modalIndex);
+  if (!variantDataElement) return;
+  
+  let variants = [];
+  try {
+    variants = JSON.parse(variantDataElement.textContent);
+  } catch (e) {
+    console.error('Error parsing variant data:', e);
+    return;
+  }
+  
+  // Find matching variant
+  const matchingVariant = variants.find(v => {
+    return (!selectedOptions.option1 || v.option1Value === selectedOptions.option1) &&
+           (!selectedOptions.option2 || v.option2Value === selectedOptions.option2) &&
+           (!selectedOptions.option3 || v.option3Value === selectedOptions.option3);
+  });
+  
+  // Update selected variant info
+  const selectedVariantInfo = document.getElementById('selected-variant-' + modalIndex);
+  if (selectedVariantInfo && matchingVariant) {
+    let html = '<div class="selected-variant-details">';
+    if (matchingVariant.sku) {
+      html += '<span class="selected-sku">SKU: ' + matchingVariant.sku + '</span>';
+    }
+    if (matchingVariant.price) {
+      html += '<span class="selected-price">' + matchingVariant.price + '€</span>';
+    }
+    html += '</div>';
+    selectedVariantInfo.innerHTML = html;
+  }
+}
+</script>
+
